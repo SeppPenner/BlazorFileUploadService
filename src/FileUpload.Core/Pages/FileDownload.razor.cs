@@ -21,9 +21,9 @@ public class FileDownloadBase : ComponentBase
     public string FileId { get; set; } = string.Empty;
 
     /// <summary>
-    ///     Gets or sets the file model.
+    ///     Gets or sets the file model, <c>null</c> if the identifier is unknown.
     /// </summary>
-    protected FileModel File { get; set; } = new();
+    protected FileModel? File { get; set; }
 
     /// <summary>
     /// Gets or sets the JavaScript runtime.
@@ -51,17 +51,11 @@ public class FileDownloadBase : ComponentBase
     {
         try
         {
-            var file = await this.DatabaseHelper.GetFileById(this.FileId);
-
-            if (file is null)
-            {
-                return;
-            }
-
-            this.File = file;
+            this.File = await this.DatabaseHelper.GetFileById(this.FileId);
         }
         catch (Exception ex)
         {
+            this.File = null;
             await this.TryLogError(ex);
         }
     }
@@ -74,13 +68,12 @@ public class FileDownloadBase : ComponentBase
     {
         try
         {
-            var fileData = IoFile.ReadAllBytes(this.File.FilePath);
-
-            if (this.JavascriptRuntime is null)
+            if (this.File is null || this.JavascriptRuntime is null)
             {
                 return;
             }
 
+            var fileData = IoFile.ReadAllBytes(this.File.FilePath);
             await this.JavascriptRuntime.InvokeAsync<string>("window.downloadHelper.downloadFile", fileData, this.File.FileName, this.File.Type);
         }
         catch (Exception ex)

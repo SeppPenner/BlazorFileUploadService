@@ -3,7 +3,7 @@
 @inject IStringLocalizer<FileDownload> Localizer
 @using Microsoft.Extensions.Localization
 
-@if (File != null)
+@if (File is not null)
 {
     <h1>@Localizer["Download files"]</h1>
 

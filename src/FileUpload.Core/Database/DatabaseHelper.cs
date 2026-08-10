@@ -79,10 +79,15 @@ public class DatabaseHelper : IDatabaseHelper
 
         var databaseFilePath = Path.Combine(databasePath, FileName);
 
-        if (!File.Exists(databaseFilePath))
+        if (File.Exists(databaseFilePath))
         {
-            File.Create(databaseFilePath);
+            return;
         }
+
+        // The handle has to be released right away. File.Create opens the new file with
+        // FileShare.None, and while that handle is alive every SQLite connection to the file fails
+        // with "unable to open database file", which is why the very first start used to break.
+        using var fileStream = File.Create(databaseFilePath);
     }
 
     /// <inheritdoc cref="IDatabaseHelper" />
