@@ -87,11 +87,17 @@ untouched checkout is usually a fresh advisory, not your change.
 
 ## Known quirks
 
-- **`System.Data.SQLite` must stay on 1.0.119.** Version 2.0.x on NuGet is published by the same
-  owner but is a different package: managed assembly only, no dependency on
-  `System.Data.SQLite.Core`, and it P/Invokes `e_sqlite3` instead of `SQLite.Interop.dll`. It
-  compiles and then fails at runtime with `DllNotFoundException: Unable to load DLL 'e_sqlite3'`.
-  Do not let a package update tool talk you into it.
+- **SQLite comes from `System.Data.SQLite.Core`, not from the `System.Data.SQLite` meta package.**
+  The meta package additionally pulls `System.Data.SQLite.EF6` and therefore `EntityFramework`,
+  which nothing here uses and which drags in vulnerable versions of `System.Data.SqlClient` and
+  `System.Drawing.Common`. With `NuGetAuditMode=all` that alone fails the build, which is why the
+  project used to carry direct references to both of those packages just to pin them to a patched
+  version. `Core` makes all of that unnecessary.
+- **SQLite must stay on 1.0.x.** Version 2.0.x on NuGet is published by the same owner but is a
+  different package: managed assembly only, no native interop, and it P/Invokes `e_sqlite3`
+  instead of `SQLite.Interop.dll`. It compiles and then fails at runtime with
+  `DllNotFoundException: Unable to load DLL 'e_sqlite3'`. Do not let a package update tool talk you
+  into it.
 - **The namespace collides with a component name.** The assembly root namespace is `FileUpload` and
   there is a component called `FileUpload`, so inside Razor markup you sometimes have to qualify
   relatively, for example `Helper.FileSizeHelper` instead of `FileUpload.Core.Helper.FileSizeHelper`.

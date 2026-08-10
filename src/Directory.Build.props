@@ -2,6 +2,9 @@
     <PropertyGroup>
         <ServerPackagesVersion>3.0.0-preview9.19465.2</ServerPackagesVersion>
         <ClientPackagesVersion>3.0.0-preview9.19465.2</ClientPackagesVersion>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!-- GitVersion already writes the branch and the commit into the informational version.
+             Without this the SDK appends the commit a second time. -->
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     </PropertyGroup>
 </Project>
