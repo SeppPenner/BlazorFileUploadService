@@ -10,6 +10,12 @@
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <NuGetAuditMode>all</NuGetAuditMode>
         <NuGetAudit>true</NuGetAudit>
+        <!-- Required, do not remove. _framework/blazor.server.js comes from the
+             Microsoft.AspNetCore.App.Internal.Assets package, and the Web SDK only pulls that in
+             when the project itself contains .razor files. Every component here lives in
+             FileUpload.Core instead, so the heuristic misses and the script would answer 404: the
+             page still prerenders, but it never becomes interactive. -->
+        <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
     </PropertyGroup>
 
     <ItemGroup>
