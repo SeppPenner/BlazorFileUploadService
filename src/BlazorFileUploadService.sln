@@ -9,6 +9,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FileUpload.Server", "FileUp
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FileUpload.Core", "FileUpload.Core\FileUpload.Core.csproj", "{5D825DE4-4A0D-439F-A3BB-F16B33461F16}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FileUpload.WebAssembly", "FileUpload.WebAssembly\FileUpload.WebAssembly.csproj", "{732027E5-E01E-47E9-AD84-933D6A9B571C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{5D825DE4-4A0D-439F-A3BB-F16B33461F16}.Release|x64.Build.0 = Release|Any CPU
 		{5D825DE4-4A0D-439F-A3BB-F16B33461F16}.Release|x86.ActiveCfg = Release|Any CPU
 		{5D825DE4-4A0D-439F-A3BB-F16B33461F16}.Release|x86.Build.0 = Release|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Debug|x64.Build.0 = Debug|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Debug|x86.Build.0 = Debug|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Release|x64.ActiveCfg = Release|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Release|x64.Build.0 = Release|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Release|x86.ActiveCfg = Release|Any CPU
+		{732027E5-E01E-47E9-AD84-933D6A9B571C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -16,37 +16,65 @@ forever. Treat this as a demo, not as something to expose to the internet.
 ## Layout
 
 ```
-src/BlazorFileUploadService.sln      the only solution
+src/BlazorFileUploadService.sln      the only solution, all four projects
 src/Directory.Build.props            GenerateDocumentationFile for every project
 src/.editorconfig                    formatting and style rules
 
 src/BlazorInputFile/                 Razor class library, the vendored file input component
 src/FileUpload.Core/                 Razor class library, everything shared between the hosts:
-                                     pages, translations, static web assets, SQLite access
-src/FileUpload.Server/               Blazor Server host
-src/FileUpload.WebAssembly/          Blazor WebAssembly host
+                                     pages, translations, static web assets, IFileService
+src/FileUpload.Server/               Blazor Server host, SQLite, file system, the HTTP API
+src/FileUpload.WebAssembly/          Blazor WebAssembly host, talks to that API
 ```
 
 `FileUpload.Core` carries the two pages the whole application consists of: `Pages/FileUpload.razor`
 at route `/` and `Pages/FileDownload.razor` at route `/file/{fileId}`. Each page is a `.razor` file
 plus a `*Base` class in the matching `.razor.cs`, wired up with `@inherits`.
 
-Only the server host is part of the solution and only the server host works. The WebAssembly
-project is left over from Blazor 3.0 preview 9: it still calls `BlazorWebAssemblyHost`,
-`UseBlazorStartup` and `IComponentsApplicationBuilder`, all removed before Blazor WebAssembly
-shipped, and it does not even restore because it targets an older framework than the library it
-references. Beyond that, its design cannot work: it injects the SQLite based `DatabaseHelper`
-straight into the pages, and neither native SQLite interop nor `Assembly.Location` based file
-access exists in a browser. Making it run needs a server side API, not a package update.
+## The two hosting models
+
+Both hosts render the same pages out of `FileUpload.Core`, but only the server host owns any data.
+The database and the uploaded files live next to the server, and a browser can reach neither native
+SQLite interop nor a server file system. That is what `IFileService` in
+`FileUpload.Core/Services` is for:
+
+- `FileUpload.Server` implements it as `ServerFileService`, straight onto SQLite and the disk.
+- `FileUpload.WebAssembly` implements it as `HttpFileService`, over the server's HTTP API.
+
+So nothing in `FileUpload.Core` may touch a database, a file path or anything else a browser does
+not have. Put that in the server, behind `IFileService`.
+
+The API, mapped in `FileUpload.Server/Api/FileApi.cs`:
+
+```
+POST api/files?fileName=<name>   the request body is the content, answers 201 and the FileModel
+GET  api/files/{id}              the metadata, or 404
+GET  api/files/{id}/content      the content, or 404
+```
+
+The WebAssembly client is served from its own origin, so it needs the server to allow that origin.
+`Cors:AllowedOrigins` in the server's `appsettings.json` is empty by default and the development
+settings list the ports its dev server uses. An empty list means no cross origin access at all,
+which is the right default for the server host on its own.
+
+Where the client looks for the API is `ApiBaseAddress` in
+`src/FileUpload.WebAssembly/wwwroot/appsettings.json`. Without it the client falls back to its own
+origin, which only works if something serves both from one place.
 
 ## Build and run
 
 ```
 dotnet build src/BlazorFileUploadService.sln -c Release
-dotnet run --project src/FileUpload.Server
+dotnet run --project src/FileUpload.Server        https://localhost:5001, http://localhost:5000
+dotnet run --project src/FileUpload.WebAssembly   http://localhost:5002, needs the server running
 ```
 
-The server host listens on `https://localhost:5001` and `http://localhost:5000`.
+The WebAssembly client is useless without the server host: every file it reads or writes goes
+through the server's API.
+
+The development certificate is usually not trusted on a fresh machine, and the client calls the API
+over https. Either run `dotnet dev-certs https --trust` once, or point `ApiBaseAddress` at
+`http://localhost:5000/`.
 
 At runtime the application creates two folders next to its own assembly, so during development they
 end up under `bin/<configuration>/<framework>/`:
@@ -87,6 +115,18 @@ untouched checkout is usually a fresh advisory, not your change.
 
 ## Known quirks
 
+- **`RequiresAspNetWebAssets` in `FileUpload.Server.csproj` must stay.** `_framework/blazor.server.js`
+  comes from the `Microsoft.AspNetCore.App.Internal.Assets` package, and the Web SDK only references
+  that package when the project itself contains `.razor` files. Every component here lives in
+  `FileUpload.Core`, so the heuristic misses. Without the property the script answers 404 and the
+  failure is quiet in the worst way: the page still prerenders and looks finished, but no circuit
+  ever starts, so nothing reacts to a click.
+- **The shared memory path in `BlazorInputFile` is dead.** `SharedMemoryFileListEntryStream.IsSupported`
+  looks for `Mono.WebAssembly.Interop.MonoWebAssemblyJSRuntime`, gone since .NET 5, and its
+  JavaScript half uses `Blazor.platform` internals that no longer exist either. It always answers
+  `false`, so both hosts use `RemoteFileListEntryStream`, which reads the file through ordinary JS
+  interop in base64 blocks. That works in the browser too, it is just not the fast path the code
+  suggests.
 - **SQLite comes from `System.Data.SQLite.Core`, not from the `System.Data.SQLite` meta package.**
   The meta package additionally pulls `System.Data.SQLite.EF6` and therefore `EntityFramework`,
   which nothing here uses and which drags in vulnerable versions of `System.Data.SqlClient` and
@@ -111,9 +151,12 @@ untouched checkout is usually a fresh advisory, not your change.
   `IHttpMaxRequestBodySizeFeature.MaxRequestBodySize` to `null` for every request.
 - **Uploads are renamed.** The stored name is `Path.GetRandomFileName()` without its dot, keeping
   the original extension. The identifier in the database and in the download link is that random
-  name without the extension, so identifier and file name on disk differ by the extension.
-- `Directory.Build.props` defines `ServerPackagesVersion` and `ClientPackagesVersion`. Only the
-  WebAssembly project ever used them.
+  name without the extension, so identifier and file name on disk differ by the extension. The
+  extension is filtered down to characters that are legal in a file name, because the name comes
+  from the caller.
+- **The whole file goes through memory on download.** `IFileService.GetFileContent` answers with a
+  `byte[]` that is handed to JavaScript to build a blob. The API itself streams, but the download
+  page does not. Fine for the sizes this is meant for, not for large files.
 
 ## Git
 

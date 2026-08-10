@@ -20,8 +20,26 @@ The project is heavily based on the [BlazorInputFile](https://github.com/SteveSa
 ![Screenshot 2](Screenshot2.PNG "Screenshot 2")
 ![Screenshot 3](Screenshot3.PNG "Screenshot 3")
 
+## Hosting models
+The project ships two hosts that render the same pages:
+
+* `FileUpload.Server` is a Blazor Server application. It owns the SQLite database and the uploaded
+  files and serves an HTTP API for the other host.
+* `FileUpload.WebAssembly` runs in the browser and reaches the files through that API. It needs the
+  server host to be running, and the server has to allow its origin through `Cors:AllowedOrigins`.
+  The address of the API is `ApiBaseAddress` in `src/FileUpload.WebAssembly/wwwroot/appsettings.json`.
+
+```
+dotnet run --project src/FileUpload.Server        https://localhost:5001, http://localhost:5000
+dotnet run --project src/FileUpload.WebAssembly   http://localhost:5002
+```
+
+The WebAssembly client calls the API over https, so the development certificate has to be trusted
+once with `dotnet dev-certs https --trust`. Alternatively point `ApiBaseAddress` at
+`http://localhost:5000/`.
+
 ## Hints
-The WebAssembly project doesn't work yet.
+There is no authentication, no expiry and no quota. Uploaded files stay on disk forever.
 
 ## Inspired by
 * https://bayfiles.com/

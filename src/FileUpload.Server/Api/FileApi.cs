@@ -59,7 +59,7 @@ public static class FileApi
 
         var contentType = string.IsNullOrWhiteSpace(request.ContentType) ? FallbackContentType : request.ContentType;
         var uploadedFile = await fileService.UploadFile(fileName, contentType, request.Body);
-        return Results.Created($"api/files/{uploadedFile.Id}", uploadedFile);
+        return Results.Created($"/api/files/{uploadedFile.Id}", uploadedFile);
     }
 
     /// <summary>
