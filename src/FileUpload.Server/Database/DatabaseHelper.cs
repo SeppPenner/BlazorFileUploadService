@@ -7,7 +7,7 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace FileUpload.Core.Database;
+namespace FileUpload.Server.Database;
 
 /// <inheritdoc cref="IDatabaseHelper"/>
 /// <summary>
@@ -99,7 +99,7 @@ public class DatabaseHelper : IDatabaseHelper
     public string GetFilesPath()
     {
         var currentLocation = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-        return currentLocation == null ? string.Empty : Path.Combine(currentLocation, FileFolder);
+        return currentLocation is null ? string.Empty : Path.Combine(currentLocation, FileFolder);
     }
 
     /// <inheritdoc cref="IDatabaseHelper" />
@@ -111,7 +111,7 @@ public class DatabaseHelper : IDatabaseHelper
     public string GetDatabasePath()
     {
         var currentLocation = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-        return currentLocation == null ? string.Empty : Path.Combine(currentLocation, DatabaseFolder);
+        return currentLocation is null ? string.Empty : Path.Combine(currentLocation, DatabaseFolder);
     }
 
     /// <inheritdoc cref="IDatabaseHelper" />
@@ -119,27 +119,27 @@ public class DatabaseHelper : IDatabaseHelper
     /// Gets a file by its identifier.
     /// </summary>
     /// <param name="identifier">The identifier.</param>
-    /// <returns>A <see cref="Task" /> representing any asynchronous operation.</returns>
+    /// <returns>A <see cref="Task" /> yielding the row, or <c>null</c> if the identifier is unknown.</returns>
     /// <seealso cref="IDatabaseHelper" />
-    public async Task<FileModel?> GetFileById(string identifier)
+    public async Task<FileEntry?> GetFileById(string identifier)
     {
         using var connection = new SQLiteConnection(this.GetConnectionString());
         await connection.OpenAsync();
-        return await connection.QueryFirstOrDefaultAsync<FileModel?>(SqlStatements.SelectFileById, new { Id = identifier });
+        return await connection.QueryFirstOrDefaultAsync<FileEntry?>(SqlStatements.SelectFileById, new { Id = identifier });
     }
 
     /// <inheritdoc cref="IDatabaseHelper" />
     /// <summary>
-    /// Inserts a <see cref="FileModel"/> into the table.
+    /// Inserts a <see cref="FileEntry"/> into the table.
     /// </summary>
-    /// <param name="fileModel">The file model.</param>
+    /// <param name="fileEntry">The file entry.</param>
     /// <returns>A <see cref="Task" /> representing any asynchronous operation.</returns>
     /// <seealso cref="IDatabaseHelper" />
-    public async Task InsertFile(FileModel fileModel)
+    public async Task InsertFile(FileEntry fileEntry)
     {
         using var connection = new SQLiteConnection(this.GetConnectionString());
         await connection.OpenAsync();
-        await connection.ExecuteAsync(SqlStatements.InsertFile, fileModel);
+        await connection.ExecuteAsync(SqlStatements.InsertFile, fileEntry);
     }
 
     /// <inheritdoc cref="IDatabaseHelper" />
@@ -153,7 +153,8 @@ public class DatabaseHelper : IDatabaseHelper
         using var connection = new SQLiteConnection(this.GetConnectionString());
         await connection.OpenAsync();
         var checkTableExistsResult = await connection.ExecuteScalarAsync(SqlStatements.CheckFilesTableExists);
-        if (checkTableExistsResult == null || Convert.ToInt32(checkTableExistsResult) == 0)
+
+        if (checkTableExistsResult is null || Convert.ToInt32(checkTableExistsResult) == 0)
         {
             await connection.ExecuteAsync(SqlStatements.CreateFilesTable);
         }
@@ -166,6 +167,6 @@ public class DatabaseHelper : IDatabaseHelper
     private string GetConnectionString()
     {
         var databasePath = this.GetDatabasePath();
-        return databasePath == null ? string.Empty : $"Data Source={Path.Combine(databasePath, FileName)}";
+        return $"Data Source={Path.Combine(databasePath, FileName)}";
     }
 }

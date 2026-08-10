@@ -32,10 +32,10 @@ public class FileDownloadBase : ComponentBase
     private IJSRuntime? JavascriptRuntime { get; set; }
 
     /// <summary>
-    ///     Gets or sets the database helper.
+    ///     Gets or sets the file service.
     /// </summary>
     [Inject]
-    private IDatabaseHelper DatabaseHelper { get; set; } = new DatabaseHelper();
+    private IFileService? FileService { get; set; }
 
     /// <summary>
     /// The logger.
@@ -51,7 +51,7 @@ public class FileDownloadBase : ComponentBase
     {
         try
         {
-            this.File = await this.DatabaseHelper.GetFileById(this.FileId);
+            this.File = this.FileService is null ? null : await this.FileService.GetFileById(this.FileId);
         }
         catch (Exception ex)
         {
@@ -68,12 +68,18 @@ public class FileDownloadBase : ComponentBase
     {
         try
         {
-            if (this.File is null || this.JavascriptRuntime is null)
+            if (this.File is null || this.FileService is null || this.JavascriptRuntime is null)
             {
                 return;
             }
 
-            var fileData = IoFile.ReadAllBytes(this.File.FilePath);
+            var fileData = await this.FileService.GetFileContent(this.File.Id);
+
+            if (fileData is null)
+            {
+                return;
+            }
+
             await this.JavascriptRuntime.InvokeAsync<string>("window.downloadHelper.downloadFile", fileData, this.File.FileName, this.File.Type);
         }
         catch (Exception ex)

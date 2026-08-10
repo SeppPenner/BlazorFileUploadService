@@ -7,7 +7,7 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace FileUpload.Core.Database;
+namespace FileUpload.Server.Database;
 
 /// <summary>
 /// This interface contains methods to operate with the database.
@@ -24,19 +24,10 @@ public interface IDatabaseHelper
     /// </summary>
     void CreateDatabaseFolderIfNotExist();
 
-    /// <inheritdoc cref="IDatabaseHelper" />
     /// <summary>
     /// Creates the database folder and file if it doesn't exist.
     /// </summary>
-    /// <seealso cref="IDatabaseHelper" />
     void CreateDatabaseIfNotExists();
-
-    /// <summary>
-    /// Gets a file by its identifier.
-    /// </summary>
-    /// <param name="identifier">The identifier.</param>
-    /// <returns>A <see cref="Task" /> representing any asynchronous operation.</returns>
-    Task<FileModel?> GetFileById(string identifier);
 
     /// <summary>
     /// Creates the files table.
@@ -57,9 +48,16 @@ public interface IDatabaseHelper
     string GetDatabasePath();
 
     /// <summary>
-    /// Inserts a <see cref="FileModel"/> into the table.
+    /// Gets a file by its identifier.
     /// </summary>
-    /// <param name="fileModel">The file model.</param>
+    /// <param name="identifier">The identifier.</param>
+    /// <returns>A <see cref="Task" /> yielding the row, or <c>null</c> if the identifier is unknown.</returns>
+    Task<FileEntry?> GetFileById(string identifier);
+
+    /// <summary>
+    /// Inserts a <see cref="FileEntry"/> into the table.
+    /// </summary>
+    /// <param name="fileEntry">The file entry.</param>
     /// <returns>A <see cref="Task" /> representing any asynchronous operation.</returns>
-    Task InsertFile(FileModel fileModel);
+    Task InsertFile(FileEntry fileEntry);
 }

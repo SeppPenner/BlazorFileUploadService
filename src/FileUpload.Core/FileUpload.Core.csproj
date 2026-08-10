@@ -13,7 +13,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Dapper" Version="2.1.79" />
         <PackageReference Include="GitVersion.MsBuild" Version="6.8.2">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -24,11 +23,6 @@
         <PackageReference Include="Serilog" Version="4.4.0" />
         <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
         <PackageReference Include="Serilog.Sinks.Trace" Version="4.0.0" />
-        <!-- Core instead of the System.Data.SQLite meta package on purpose: the meta package drags
-             in System.Data.SQLite.EF6 and therefore EntityFramework, which is unused here and
-             brings vulnerable versions of System.Data.SqlClient and System.Drawing.Common with it.
-             Must stay on 1.0.x, see CLAUDE.md. -->
-        <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
     </ItemGroup>
 
     <ItemGroup>

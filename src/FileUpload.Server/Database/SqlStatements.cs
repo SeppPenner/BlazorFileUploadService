@@ -7,7 +7,7 @@
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace FileUpload.Core.Database;
+namespace FileUpload.Server.Database;
 
 /// <summary>
 /// This class contains the SQL statements to interact with the database.
