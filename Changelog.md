@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 1.0.8.0 (2026-12-18)** : Updated the NuGet packages and added Net 11.0 as a target framework.
 * **Version 1.0.7.0 (2026-08-10)** : Updated NuGet packages, moved to Net 10.0, fixed the database error on the first start, fixed the download page for unknown identifiers, got the WebAssembly host working against a new server API.
 * **Version 1.0.6.0 (2025-01-05)** : Updated Nuget packages, added audit mode, moved to Net9.0.
 * **Version 1.0.5.0 (2023-12-30)** : Updated nuget packages, moved to Net 8.0.
