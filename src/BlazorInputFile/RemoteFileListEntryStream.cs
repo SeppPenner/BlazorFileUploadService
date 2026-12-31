@@ -163,7 +163,26 @@ internal class RemoteFileListEntryStream : FileListEntryStream
     {
         var sourceOffset = index * this.maximumMessageSize;
         var blockLength = (int)Math.Min(this.maximumMessageSize, this.File.Size - sourceOffset);
-        var task = this.JavascriptRuntime.InvokeAsync<string>("BlazorInputFile.readFileData", cancellationToken, this.InputFileElement, this.File.Id, index * this.maximumMessageSize, blockLength).AsTask();
+        var task = this.ReadFileData(sourceOffset, blockLength, cancellationToken);
         return new Block(task, blockLength);
+    }
+
+    /// <summary>
+    ///     Reads a part of the file as base 64 value from the browser.
+    /// </summary>
+    /// <param name="sourceOffset">The source offset.</param>
+    /// <param name="blockLength">The block length.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The base 64 <see cref="string" />.</returns>
+    private async Task<string> ReadFileData(long sourceOffset, int blockLength, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await this.JavascriptRuntime.InvokeAsync<string>("BlazorInputFile.readFileData", cancellationToken, this.InputFileElement, this.File.Id, sourceOffset, blockLength);
+        }
+        catch (JSDisconnectedException ex)
+        {
+            throw new IOException("The connection to the browser was lost while reading the file.", ex);
+        }
     }
 }

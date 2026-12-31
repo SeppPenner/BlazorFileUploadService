@@ -89,7 +89,14 @@ public abstract class InputFileBase : ComponentBase, IDisposable
 
             if (this.JavascriptRuntime is not null)
             {
-                await this.JavascriptRuntime.InvokeAsync<object>("BlazorInputFile.init", this.InputFileElement, this.ThisReference);
+                try
+                {
+                    await this.JavascriptRuntime.InvokeVoidAsync("BlazorInputFile.init", this.InputFileElement, this.ThisReference);
+                }
+                catch (JSDisconnectedException)
+                {
+                    // The browser is already gone, there is no element left to initialize.
+                }
             }
         }
     }

@@ -62,11 +62,18 @@ internal class SharedMemoryFileListEntryStream : FileListEntryStream
     /// <seealso cref="FileListEntryStream" />
     protected override async Task<int> CopyFileDataIntoBuffer(long sourceOffset, byte[] destination, int destinationOffset, int maxBytes, CancellationToken cancellationToken)
     {
-        await this.JavascriptRuntime.InvokeAsync<string>(
-            "BlazorInputFile.ensureArrayBufferReadyForSharedMemoryInterop",
-            cancellationToken,
-            this.InputFileElement,
-            this.File.Id);
+        try
+        {
+            await this.JavascriptRuntime.InvokeAsync<string>(
+                "BlazorInputFile.ensureArrayBufferReadyForSharedMemoryInterop",
+                cancellationToken,
+                this.InputFileElement,
+                this.File.Id);
+        }
+        catch (JSDisconnectedException ex)
+        {
+            throw new IOException("The connection to the browser was lost while reading the file.", ex);
+        }
 
         var methodInfo = GetCachedInvokeUnmarshalledMethodInfo();
 
